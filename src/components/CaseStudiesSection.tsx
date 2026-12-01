@@ -26,7 +26,7 @@ function homePreviewForCategory(category: CaseStudy["category"]): CaseStudy[] {
 
 function panelEyebrow(key: CaseStudy["category"], count: number): string | undefined {
   if (key === "products") {
-    return "Under development · waitlist";
+    return "Live · waitlist";
   }
   if (key === "salesforce") {
     return `Full suite · ${count} packages`;

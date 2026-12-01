@@ -25,7 +25,7 @@ export function isNavigableHttpUrl(value: string): boolean {
 }
 
 const linkClassName =
-  "break-all text-accent underline-offset-2 hover:underline";
+  "cursor-pointer break-all text-accent underline-offset-2 hover:underline";
 
 /** Render plain text with navigable http(s) URLs as `<a href>`. */
 export function linkifyText(text: string): ReactNode {

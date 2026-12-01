@@ -56,7 +56,7 @@ function ProjectLinks({ study }: { study: CaseStudy }) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <Link
           href={`/work/${study.id}`}
-          className="font-semibold text-accent underline-offset-4 hover:underline"
+          className="cursor-pointer font-semibold text-accent underline-offset-4 hover:underline"
         >
           Know more
         </Link>
@@ -66,7 +66,7 @@ function ProjectLinks({ study }: { study: CaseStudy }) {
             href={link.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-muted underline-offset-4 hover:text-ink hover:underline"
+            className="cursor-pointer text-muted underline-offset-4 hover:text-ink hover:underline"
           >
             {link.label}
           </a>
@@ -86,25 +86,45 @@ function ProjectLinks({ study }: { study: CaseStudy }) {
   );
 }
 
+function StatusBadge({ study }: { study: CaseStudy }) {
+  const label = statusLabel[study.status];
+  const className =
+    "text-xs uppercase tracking-wider text-accent underline-offset-2 hover:underline";
+
+  if (study.liveHref) {
+    return (
+      <a
+        href={study.liveHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={className}
+        aria-label={`${label}: open ${study.title}`}
+      >
+        {study.liveLabel ?? label}
+      </a>
+    );
+  }
+
+  return <span className={className}>{label}</span>;
+}
+
 function CaseStudyListItem({ study }: { study: CaseStudy }) {
   return (
     <li className="py-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
         <div className="flex min-w-0 flex-1 gap-4">
-          <Link href={`/work/${study.id}`}>
+          <Link href={`/work/${study.id}`} className="cursor-pointer">
             <CaseStudyVisual study={study} />
           </Link>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href={`/work/${study.id}`}
-                className="font-[family-name:var(--font-display)] text-lg font-semibold tracking-tight hover:text-accent"
+                className="cursor-pointer font-[family-name:var(--font-display)] text-lg font-semibold tracking-tight hover:text-accent"
               >
                 {study.title}
               </Link>
-              <span className="text-xs uppercase tracking-wider text-accent">
-                {statusLabel[study.status]}
-              </span>
+              <StatusBadge study={study} />
             </div>
             <p className="mt-2 max-w-2xl text-sm text-muted">{study.blurb}</p>
           </div>

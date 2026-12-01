@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Work",
   description:
-    "Products on waitlist (WildWindow), AI architecture (Pathwise, Gatekeeper), Shopify apps, full Salesforce suite with demos, and libraries & web products.",
+    "Products (NextPart live, WildWindow waitlist), AI architecture (Pathwise, Gatekeeper), Shopify apps, full Salesforce suite with demos, and libraries & web products.",
   alternates: {
     canonical: "/work",
   },

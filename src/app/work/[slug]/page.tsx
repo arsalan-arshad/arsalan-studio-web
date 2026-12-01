@@ -117,7 +117,20 @@ async function CaseStudyArticle({ params }: Props) {
         <div className="mt-6 flex flex-wrap items-start gap-4">
           <CaseStudyVisual study={study} size="lg" />
           <div className="min-w-0 flex-1">
-            <p className="eyebrow">{statusLabel[study.status]}</p>
+            {study.liveHref ? (
+              <p className="eyebrow">
+                <a
+                  href={study.liveHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cursor-pointer underline-offset-4 hover:underline"
+                >
+                  {study.liveLabel ?? statusLabel[study.status]}
+                </a>
+              </p>
+            ) : (
+              <p className="eyebrow">{statusLabel[study.status]}</p>
+            )}
             <h1 className="section-title mt-2">{study.title}</h1>
             <p className="mt-3 text-muted">{study.summary}</p>
           </div>

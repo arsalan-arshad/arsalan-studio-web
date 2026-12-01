@@ -29,6 +29,54 @@ export type CaseStudyDetail = CaseStudy & {
 };
 
 const details: Record<string, Omit<CaseStudyDetail, keyof CaseStudy>> = {
+  nextpart: {
+    summary:
+      "NextPart is an open-source companion page for creators who post multi-part short video. After Instagram removed “Link a Reel” (28 Oct 2026) and while native Instagram Series remains a limited test (reported US / Mexico / India only), creators elsewhere still need a way to keep Part 2 findable. NextPart gives each series a public page like https://nextpart.arsalandev.studio/@handle/series-slug, a short link on np.arsalandev.studio, and a QR / Story sticker kit. Viewers watch in order on Instagram, TikTok or YouTube (outbound deep links only — no scrape, no video host), resume progress in localStorage, and can follow by email for new parts. Creators see page views, clicks per part and drop-off without storing IPs.",
+    problem:
+      "Multi-part Reels / TikToks / Shorts bury the next episode in a profile grid. Link-in-bio tools dump unordered links. Instagram’s Series is not available in Pakistan / MENA / Europe (and most places), and Link a Reel is gone.",
+    solution:
+      "Creator pastes their own allowlisted URLs into an ordered series, publishes, and shares one canonical or short URL. Best-effort oEmbed/OG for title + cover; manual title + cover upload when providers refuse (common on IG/TikTok). Progress stays on the viewer’s device. Double-opt-in email follow with unsubscribe. Owner-only analytics funnel. Moderation report queue, creator verification badge, OG cards, sitemap / llms.txt / JSON-LD for discovery.",
+    audience:
+      "Solo creators of multi-part short-form video (first dogfood: @pallet.the.robot, @nanadotsays). Viewers never create an account.",
+    usage: [
+      "Open https://nextpart.arsalandev.studio — sign in with a magic link.",
+      "Claim a handle, create a series, paste Instagram / TikTok / YouTube Shorts links in order.",
+      "Publish and share the canonical URL, short link (np.arsalandev.studio), or QR / Story sticker.",
+      "Viewers open parts outbound to the official player; progress resumes from localStorage on that device.",
+      "Optional email follow (double opt-in) when a new part is added; check drop-off analytics as the creator.",
+      "Self-host / explore: https://github.com/arsalan-arshad/nextpart — AGPL-3.0-or-later.",
+    ],
+    stack: [
+      "Next.js 16 App Router + React 19 + TypeScript strict",
+      "Tailwind CSS 4 + shadcn/ui",
+      "PostgreSQL + Drizzle ORM",
+      "Auth.js v5 magic links + Resend",
+      "Railway (web + Postgres + email outbox cron)",
+      "Optional R2 (S3_*) for covers / thumbnail cache",
+    ],
+    architecture: [
+      "Domain logic in src/modules/* (framework-free) for a later CreatorOps merge",
+      "Public series at /@handle/series-slug; short host np.arsalandev.studio",
+      "Outbound deep links only — no scrape, no video host",
+      "Viewer progress in localStorage; no viewer accounts",
+      "Owner analytics without storing raw IPs; moderation report queue + Verified badge",
+    ],
+    features: [
+      "Ordered series across Instagram, TikTok and YouTube Shorts",
+      "Short URL (np.arsalandev.studio), QR download, caption + “Next part →” Story sticker",
+      "Viewer progress in localStorage only (no viewer accounts)",
+      "Email follow with double opt-in and unsubscribe",
+      "Creator analytics: views, unique visitors, clicks per part, drop-off funnel (no raw IP)",
+      "Magic-link auth; public report form + admin moderation; Verified creator badge",
+      "Share cards, sitemap, llms.txt, structured data",
+    ],
+    openSource: {
+      license: "AGPL-3.0-or-later",
+      note: "Public GitHub — https://github.com/arsalan-arshad/nextpart. Outside PRs not merged yet pending contributor terms (LICENSING.md). Live at https://nextpart.arsalandev.studio. Not affiliated with Instagram, Meta, TikTok or YouTube.",
+    },
+    buildingNote:
+      "Live on Railway. MVP milestones M0–M5 are largely shipped; quiet dogfood with real series, Product Hunt, and Search Console remain on the launch checklist. Free and open source.",
+  },
   wildwindow: {
     summary:
       "Wildlife photo forecast app: pick a species and an area, get a weekly Window score (0–100), the best days and 2-hour blocks, and a starting field card — without pinning sensitive wildlife. Web and mobile apps are under development; the waitlist is live now. Beta regions: Scotland and Sindh (Pakistan).",

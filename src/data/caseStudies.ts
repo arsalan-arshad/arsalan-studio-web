@@ -44,7 +44,7 @@ export type CaseStudy = {
 };
 
 export const caseStudies: CaseStudy[] = [
-  // Products — first tab: consumer apps launching / waitlist
+  // Products — first tab: consumer / creator apps (live + waitlist)
   {
     id: "wildwindow",
     title: "WildWindow",
@@ -58,6 +58,20 @@ export const caseStudies: CaseStudy[] = [
     githubHref: "https://github.com/arsalan-arshad/wildwindow",
     iconSrc: "/brands/products/wildwindow/icon.svg",
     bannerSrc: "/brands/products/wildwindow/banner.svg",
+  },
+  {
+    id: "nextpart",
+    title: "NextPart",
+    category: "products",
+    status: "live",
+    listOrder: 2,
+    blurb:
+      "Ordered series pages for multi-part Reels, TikToks and YouTube Shorts — paste your own links, share one short URL / QR, viewers resume on-device, email follow for new parts, drop-off analytics. Free and open source (AGPL).",
+    liveHref: "https://nextpart.arsalandev.studio",
+    liveLabel: "Live",
+    githubHref: "https://github.com/arsalan-arshad/nextpart",
+    iconSrc: "/brands/products/nextpart/icon.svg",
+    bannerSrc: "/brands/products/nextpart/banner.svg",
   },
   // AI — Pathwise / Gatekeeper stay here (second tab)
   {

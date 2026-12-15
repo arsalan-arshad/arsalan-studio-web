@@ -73,6 +73,34 @@ export const caseStudies: CaseStudy[] = [
     iconSrc: "/brands/products/nextpart/icon.svg",
     bannerSrc: "/brands/products/nextpart/banner.svg",
   },
+  {
+    id: "deals",
+    title: "Direct Deals",
+    category: "products",
+    status: "live",
+    listOrder: 3,
+    blurb:
+      "Creator deal pages at /@handle — brands send briefs with no login; Gatekeeper screens every brief; creators and agencies Accept or Decline. Contact sharing only after Accept. Open source (MIT).",
+    liveHref: "https://deals.arsalandev.studio",
+    liveLabel: "Live",
+    githubHref: "https://github.com/arsalan-arshad/direct-deals",
+    iconSrc: "/brands/products/deals/icon.svg",
+    bannerSrc: "/brands/products/deals/banner.svg",
+  },
+  {
+    id: "proof",
+    title: "Proof",
+    category: "products",
+    status: "live",
+    listOrder: 4,
+    blurb:
+      "Live traction page for founders raising without an audience — connect Stripe and product events; investors open one link with source-verified MRR, revenue, customers, and retention. Chat answers only from that data. Open source (MIT).",
+    liveHref: "https://proof.arsalandev.studio",
+    liveLabel: "Live",
+    githubHref: "https://github.com/arsalan-arshad/proof",
+    iconSrc: "/brands/products/proof/icon.svg",
+    bannerSrc: "/brands/products/proof/banner.svg",
+  },
   // AI — Pathwise / Gatekeeper stay here (second tab)
   {
     id: "pathwise",

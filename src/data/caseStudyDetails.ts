@@ -29,6 +29,102 @@ export type CaseStudyDetail = CaseStudy & {
 };
 
 const details: Record<string, Omit<CaseStudyDetail, keyof CaseStudy>> = {
+  proof: {
+    summary:
+      "Proof is a public traction page for early-stage founders who do not have an audience. Connect Stripe (restricted read key) and a small product-events feed; investors get one link. Numbers on the page are computed from those sources — MRR, revenue, paying customers, logo churn, signups, DAU/WAU/MAU, D30 retention — with source and last sync on each figure. Page chat can only answer from the same live data; questions the data cannot answer go to the founder, who edits and approves the reply.",
+    problem:
+      "Founders raising without a large audience still get asked for traction in cold emails. Spreadsheets and screenshots go stale; typed-in metrics invite skepticism. Investors want a single link they can trust, and founders need inbound questions answered without inventing numbers.",
+    solution:
+      "Founder creates a page, connects Stripe (encrypted restricted key) and posts signup/active events. Sync computes public metrics; optional email gate on the page. Investor chat uses an LLM tool path or a deterministic keyword router — both guarded so invented numbers are rejected and non-data questions forward to the founder inbox. Viewer analytics mark hot visitors; founder views are excluded.",
+    audience:
+      "Early-stage founders raising without an audience who want a shareable, source-verified traction page for cold outreach and investor diligence.",
+    usage: [
+      "Open https://proof.arsalandev.studio — create a page and sign in.",
+      "Connect Stripe with a restricted read key (Customers, Subscriptions, Prices, Invoices); sync computes MRR, revenue, customers, and logo churn.",
+      "Send product events (signup / active) via the Bearer events API; metrics include signups, DAU/WAU/MAU, and D30 retention.",
+      "Share the public page link with investors; optional email gate before viewing.",
+      "Answer forwarded questions from the founder inbox — chat never invents numbers.",
+      "Demo sample: https://proof.arsalandev.studio/p/harbor — self-host / explore: https://github.com/arsalan-arshad/proof (MIT).",
+    ],
+    stack: [
+      "Next.js App Router + TypeScript + Tailwind",
+      "Prisma + PostgreSQL",
+      "Stripe restricted keys (encrypted at rest)",
+      "OpenAI-compatible chat API (optional) + deterministic tool router",
+      "Resend for founder reply email (optional)",
+      "Railway / Vercel-ready with hourly Stripe sync cron",
+    ],
+    architecture: [
+      "Public traction page with source + last-sync on each metric",
+      "Stripe sync + product-events feed → recomputed snapshots (not on every event)",
+      "Investor chat tools: get_public_metrics, get_metric_series, forward_to_founder",
+      "Number guard rejects invented figures; private metrics omitted from tools",
+      "Viewer sessions, time-on-page, hot visitor scoring; founder views excluded",
+    ],
+    features: [
+      "Source-verified MRR, revenue, paying customers, logo churn from Stripe",
+      "Signups, DAU/WAU/MAU, D30 retention from product events",
+      "Investor chat that answers only from live metrics or forwards to the founder",
+      "Optional email gate and Resend-backed founder replies",
+      "Demo Harbor company with labeled demo data",
+      "MIT open source with Railway deploy path",
+    ],
+    openSource: {
+      license: "MIT",
+      note: "Public GitHub — https://github.com/arsalan-arshad/proof. Live at https://proof.arsalandev.studio. Demo page: /p/harbor (labeled demo data).",
+    },
+    buildingNote:
+      "Live product. Stripe Connect OAuth, multi-company UI, non-USD prices, custom domains, and hosted model are not in this version — restricted keys and optional LLM key cover the MVP.",
+  },
+  deals: {
+    summary:
+      "Direct Deals gives every creator (or their agency) a public page at /@handle. Brands open that page, pick a package, and send a brief — no brand login. Gatekeeper screens every brief (deterministic checks + LLM). Creators and agencies Accept or Decline; Accept shares contacts by email. Part of a larger creator-tools roadmap; domain logic lives in framework-free modules for a later merge.",
+    problem:
+      "Brand-to-creator outreach is noisy: cold DMs, unmanaged inboxes, and agencies stuck mediating. Creators need a public deal surface; brands need a simple brief form; both need AI screening without removing human Accept/Decline.",
+    solution:
+      "Magic-link creators and agencies claim /@handle pages (pending platform admin approval). Brands submit briefs publicly. Gatekeeper advises; humans decide. Accept emails contacts; Decline sends a polite auto-email. Agencies can run a roster and shared inbox with optional final approval.",
+    audience:
+      "Creators and creator agencies who want inbound brand deals on a owned page, and brands who will fill a brief without making an account.",
+    usage: [
+      "Open https://deals.arsalandev.studio — creators/agencies sign in with a magic link and complete onboarding.",
+      "Get a public page at /@handle (starts pending review until a platform admin approves).",
+      "Brands open the page, pick a package, and send a brief — no brand login.",
+      "Gatekeeper screens; Accept shares contacts by email; Decline auto-emails politely.",
+      "Try the fictional example: https://deals.arsalandev.studio/@alexsample",
+      "Self-host / explore: https://github.com/arsalan-arshad/direct-deals — MIT.",
+    ],
+    stack: [
+      "Next.js App Router + TypeScript strict",
+      "Tailwind CSS + shadcn/ui",
+      "PostgreSQL on Railway · Drizzle ORM",
+      "Auth.js v5 magic links (creators/agencies)",
+      "Resend (console mailer when key empty)",
+      "Gemini Flash → Groq failover for Gatekeeper",
+      "Vitest + Playwright; pnpm; Node 22",
+    ],
+    architecture: [
+      "Public /@handle pages; brands submit without accounts",
+      "Gatekeeper screening (deterministic + LLM); humans Accept/Decline",
+      "Agency roster, shared inbox, optional final approval",
+      "Platform admin moderation on /admin (404 for non-admins)",
+      "Domain logic in src/modules/* (framework-free) for CreatorOps merge",
+      "Demo pages private: noindex, token cookie, briefs disabled",
+    ],
+    features: [
+      "Public creator deal pages with packages and brief form",
+      "Gatekeeper brief screening before human decision",
+      "Creator and agency Accept/Decline with contact sharing only after Accept",
+      "Agency roster and shared inbox",
+      "Admin moderation for pages, users, briefs, demos",
+      "MIT open source; live at deals.arsalandev.studio",
+    ],
+    openSource: {
+      license: "MIT",
+      note: "Public GitHub — https://github.com/arsalan-arshad/direct-deals. Live at https://deals.arsalandev.studio. Example (fictional): /@alexsample. Gatekeeper advises; humans decide.",
+    },
+    buildingNote:
+      "Live on Railway. Demo pages stay private; seed only public/fictional info. Brand contacts only after Accept.",
+  },
   nextpart: {
     summary:
       "NextPart is an open-source companion page for creators who post multi-part short video. After Instagram removed “Link a Reel” (28 Oct 2026) and while native Instagram Series remains a limited test (reported US / Mexico / India only), creators elsewhere still need a way to keep Part 2 findable. NextPart gives each series a public page like https://nextpart.arsalandev.studio/@handle/series-slug, a short link on np.arsalandev.studio, and a QR / Story sticker kit. Viewers watch in order on Instagram, TikTok or YouTube (outbound deep links only — no scrape, no video host), resume progress in localStorage, and can follow by email for new parts. Creators see page views, clicks per part and drop-off without storing IPs.",

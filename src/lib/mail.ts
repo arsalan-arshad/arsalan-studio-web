@@ -398,3 +398,45 @@ export async function sendAdminEmail(input: {
 
   return { sent: true as const, id: data?.id };
 }
+
+export async function notifyMeetupBooking(input: {
+  name: string;
+  email: string;
+  topic: string;
+  startLabel: string;
+  visitorLabel: string;
+  meetLink?: string;
+}) {
+  const to = process.env.CONTACT_NOTIFY_TO || process.env.CONTACT_TO_EMAIL;
+  const resend = resendClient();
+  if (!to) {
+    console.info("[mail] CONTACT_NOTIFY_TO unset — skip meetup email");
+    return { sent: false as const, reason: "no_recipient" };
+  }
+  if (!resend) {
+    console.info("[mail] RESEND_API_KEY unset — meetup saved, email skipped", {
+      to,
+      from: input.email,
+    });
+    return { sent: false as const, reason: "no_api_key" };
+  }
+
+  await resend.emails.send({
+    from: emailFrom(),
+    to,
+    replyTo: input.email,
+    subject: `Meetup booked: ${input.name}`,
+    text: [
+      `Name: ${input.name}`,
+      `Email: ${input.email}`,
+      `Studio time: ${input.startLabel}`,
+      `Visitor time: ${input.visitorLabel}`,
+      input.meetLink ? `Meet: ${input.meetLink}` : null,
+      "",
+      input.topic,
+    ]
+      .filter((line) => line !== null)
+      .join("\n"),
+  });
+  return { sent: true as const };
+}

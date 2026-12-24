@@ -4,6 +4,7 @@ import type { Role } from "@prisma/client";
 export const NOTIFICATION_TYPES = {
   CHAT_MESSAGE: "CHAT_MESSAGE",
   CONTACT_INQUIRY: "CONTACT_INQUIRY",
+  MEETUP_BOOKING: "MEETUP_BOOKING",
 } as const;
 
 export type NotificationType =
@@ -113,6 +114,19 @@ export async function notifyContactInquiryStaff(opts: {
     type: NOTIFICATION_TYPES.CONTACT_INQUIRY,
     title: "New contact inquiry",
     body: previewText(`${opts.name}: ${opts.message}`),
+    href: "/admin",
+  });
+}
+
+/** Visitor meetup booking → all active ADMIN + SUB_ADMIN. */
+export async function notifyMeetupBookingStaff(opts: {
+  name: string;
+  topic: string;
+}) {
+  await notifyActiveUsersByRoles(["ADMIN", "SUB_ADMIN"], {
+    type: NOTIFICATION_TYPES.MEETUP_BOOKING,
+    title: "New meetup booking",
+    body: previewText(`${opts.name}: ${opts.topic}`),
     href: "/admin",
   });
 }

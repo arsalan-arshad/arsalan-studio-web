@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/work",
     "/work/salesforce-demo",
     "/job-history",
+    "/ask",
     "/contact",
     "/privacy",
     "/login",
@@ -23,7 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority:
       path === ""
         ? 1
-        : path === "/offers" || path === "/contact"
+        : path === "/offers" || path === "/contact" || path === "/ask"
           ? 0.9
           : path === "/work"
             ? 0.85

@@ -83,6 +83,7 @@ export const footerNav = [
   { href: "/#faq", label: "FAQ" },
   { href: "/work/salesforce-demo", label: "SF demo" },
   { href: "/#how", label: "How it works" },
+  { href: "/ask", label: "Ask" },
   { href: "/contact", label: "Contact" },
   { href: "/chat", label: "Messages" },
   { href: "/privacy", label: "Privacy" },

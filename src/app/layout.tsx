@@ -9,8 +9,10 @@ import { Providers } from "@/components/Providers";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { StickyCta } from "@/components/StickyCta";
+import { StudioAssistant } from "@/components/StudioAssistant";
 import { brand } from "@/lib/brand";
 import { buildStudioJsonLd, defaultOgImage, getSiteUrl } from "@/lib/seo";
+import { Suspense } from "react";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -138,6 +140,9 @@ export default function RootLayout({
           <main className="flex-1 pb-24 md:pb-8">{children}</main>
           <SiteFooter />
           <StickyCta />
+          <Suspense fallback={null}>
+            <StudioAssistant />
+          </Suspense>
         </Providers>
       </body>
     </html>

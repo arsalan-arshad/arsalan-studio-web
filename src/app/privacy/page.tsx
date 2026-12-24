@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   },
 };
 
-const lastUpdated = "13 November 2026";
+const lastUpdated = "24 December 2026";
 
 export default function PrivacyPage() {
   return (
@@ -101,6 +101,15 @@ export default function PrivacyPage() {
             and message).
           </p>
 
+          <p className="mt-4 font-medium text-ink">Studio assistant and meetups</p>
+          <p className="mt-1">
+            If you use the visitor assistant, we process the messages you send
+            so the assistant can answer from public studio content. If you book
+            a meetup, we collect your name, email, topic, chosen time, and
+            timezone, create a Google Calendar event with a Google Meet link,
+            and store a booking record.
+          </p>
+
           <p className="mt-4 font-medium text-ink">Messages and attachments</p>
           <p className="mt-1">
             If you use chat / messaging after signing up, we store conversation
@@ -133,6 +142,7 @@ export default function PrivacyPage() {
           <ul className="list-disc space-y-2 pl-5">
             <li>Provide, operate, and secure the website and mobile apps</li>
             <li>Respond to inquiries and deliver client work</li>
+            <li>Answer visitor questions and schedule meetups</li>
             <li>Authenticate users (email/password or Google)</li>
             <li>Send transactional email (verification, password reset)</li>
             <li>Improve the studio surfaces using aggregated analytics</li>
@@ -182,6 +192,14 @@ export default function PrivacyPage() {
             <li>
               <span className="text-ink">Analytics / tags</span> — Google Tag
               Manager and Google Analytics when enabled
+            </li>
+            <li>
+              <span className="text-ink">Visitor assistant</span> — Groq (Llama)
+              processes assistant messages on the server
+            </li>
+            <li>
+              <span className="text-ink">Calendar / Meet</span> — Google Calendar
+              and Google Meet for booked visitor meetups
             </li>
             <li>
               <span className="text-ink">App distribution</span> — Apple App

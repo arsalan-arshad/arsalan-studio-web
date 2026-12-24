@@ -226,3 +226,23 @@ model Message {
   @@index([threadId, id])
   @@index([senderId])
 }
+
+/** Public visitor meetup booked through the studio assistant /ask flow. */
+model MeetupBooking {
+  id               String   @id @default(cuid())
+  name             String
+  email            String
+  topic            String
+  startAt          DateTime
+  endAt            DateTime
+  visitorTimezone  String
+  meetLink         String?
+  calendarEventId  String?
+  /** CONFIRMED | CANCELLED */
+  status           String   @default("CONFIRMED")
+  createdAt        DateTime @default(now())
+
+  @@index([startAt])
+  @@index([email, createdAt])
+  @@index([status, endAt])
+}

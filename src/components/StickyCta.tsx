@@ -21,6 +21,10 @@ export function StickyCta() {
     pathname === "/admin" ||
     pathname.startsWith("/admin/");
 
+  if (pathname === "/ask") {
+    return null;
+  }
+
   // Avoid flashing the marketing CTA on chat/admin while session resolves
   if (onAppSurface && status !== "unauthenticated") {
     return null;

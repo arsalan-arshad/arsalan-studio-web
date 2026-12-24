@@ -34,6 +34,7 @@ Open source PRs are welcome — see [CONTRIBUTING.md](./CONTRIBUTING.md).
 - **AuthBootstrapToken** — one-time web sign-in after verify (no password in the link)
 - **RefreshToken** — opaque mobile/API refresh tokens (sha256 at rest, 30d, rotatable)
 - **Inquiry** — public contact submissions
+- **MeetupBooking** — visitor Google Meet bookings from the studio assistant
 - **Thread** / **Message** — client chat (+ optional attachments); bodies encrypted at rest when `CHAT_ENCRYPTION_SECRET` is set
 
 ### Role matrix
@@ -148,6 +149,42 @@ See [`.env.example`](./.env.example). Never commit `.env`.
 | `R2_ACCOUNT_ID` / `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` / `R2_BUCKET_NAME` | Cloudflare R2 private attachments |
 | `CHAT_ENCRYPTION_SECRET` | AES-256-GCM key material for message bodies at rest (`openssl rand -base64 32`) |
 | `NEXT_PUBLIC_SITE_URL` | Public URL for links in emails |
+| `GROQ_API_KEY` | Server-side Groq key for the visitor assistant (never expose to the browser) |
+| `GROQ_MODEL` | Optional Groq model id (default `llama-3.3-70b-versatile`) |
+| `GOOGLE_CALENDAR_CLIENT_ID` / `GOOGLE_CALENDAR_CLIENT_SECRET` | OAuth client for Calendar (falls back to `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET`) |
+| `GOOGLE_CALENDAR_REFRESH_TOKEN` | Offline refresh token for Arsalan’s Google Calendar |
+| `GOOGLE_CALENDAR_ID` | Calendar that receives bookings (default `primary`) |
+| `MEETUP_ORGANIZER_EMAIL` | Optional organizer email on the event |
+| `MEETUP_TIMEZONE` / `MEETUP_WORK_*` / `MEETUP_SLOT_MINUTES` / `MEETUP_HORIZON_DAYS` / `MEETUP_MIN_NOTICE_HOURS` | Working-hours gate for meetup slots (defaults: Asia/Karachi, 10:00–18:00, Mon–Fri, 30 min) |
+
+### Visitor assistant (Groq)
+
+The public site includes a floating **Ask the studio** widget and `/ask`. Answers are grounded in published offers, case studies, FAQs, process, and experience. The model is instructed not to invent prices or metrics. Chat is rate-limited and length/turn capped on the server.
+
+1. Create an API key at [Groq Console](https://console.groq.com/keys).
+2. Set Railway / `.env.local`: `GROQ_API_KEY`. Optionally set `GROQ_MODEL` to another Groq model that supports tool calling.
+3. Without `GROQ_API_KEY`, `/api/agent/chat` returns 503 and the widget points visitors to `/contact`. Booking can still work if Calendar is configured.
+
+### Google Calendar + Meet booking
+
+Visitors pick a real free slot. Hours are evaluated in **Asia/Karachi (UTC+5)** by default; the UI shows times in the visitor’s timezone. A successful booking creates a Calendar event with a Google Meet conference and emails an invite (`sendUpdates=all`).
+
+1. [Google Cloud Console](https://console.cloud.google.com/) → enable **Google Calendar API**.
+2. Use the existing Web OAuth client (`AUTH_GOOGLE_ID`) or create a dedicated client. Add authorized redirect URI `https://developers.google.com/oauthplayground`.
+3. OAuth consent screen: add scope `https://www.googleapis.com/auth/calendar`. If the app is in Testing, add Arsalan’s Google account as a test user.
+4. Open [OAuth 2.0 Playground](https://developers.google.com/oauthplayground):
+   - Gear icon → **Use your own OAuth credentials** → paste client id + secret.
+   - Select **Calendar API v3** → `https://www.googleapis.com/auth/calendar`.
+   - **Authorize APIs** as the Google account that owns the studio calendar.
+   - **Exchange authorization code for tokens** → copy the **refresh token**.
+5. Set:
+   - `GOOGLE_CALENDAR_CLIENT_ID` / `GOOGLE_CALENDAR_CLIENT_SECRET` (or rely on `AUTH_GOOGLE_*`)
+   - `GOOGLE_CALENDAR_REFRESH_TOKEN`
+   - `GOOGLE_CALENDAR_ID=primary` (or a dedicated calendar id)
+6. Optional: `MEETUP_WORK_START`, `MEETUP_WORK_END`, `MEETUP_WORK_DAYS`, `MEETUP_SLOT_MINUTES`.
+7. Without these credentials, availability/booking return a clear unconfigured message (safe for local and preview). After schema changes, Railway runs `prisma migrate deploy` on start so `MeetupBooking` is created.
+
+A consumer Gmail calendar can host Meet links when the event is created as that user (this OAuth refresh-token flow). Service accounts cannot add attendees or Meet links without Workspace domain-wide delegation, so this app uses the refresh-token flow instead.
 
 ### Google OAuth setup (web + mobile)
 
@@ -238,6 +275,7 @@ Mobile production should point `EXPO_PUBLIC_API_URL` at the Railway URL (then th
 | Surface | Path |
 |---|---|
 | Contact | `/contact` → `POST /api/contact` |
+| Ask / book | `/ask` · widget → `POST /api/agent/chat`, `GET /api/agent/availability`, `POST /api/agent/book` |
 | Auth | `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/set-password`, `/verify-email` |
 | Chat | `/chat` (email verified) |
 | Admin / Support | `/admin`, `/admin/users`, `/admin/settings` (gated `ADMIN` \| `SUB_ADMIN`) |

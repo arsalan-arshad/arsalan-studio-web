@@ -17,18 +17,47 @@ export function StudioAssistant() {
   const titleId = useId();
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      delete document.body.dataset.assistantOpen;
+      document.documentElement.style.removeProperty("--assistant-safe-top");
+      return;
+    }
+
+    document.body.dataset.assistantOpen = "true";
+
+    function placeBelowHeadline() {
+      const header = document.querySelector("header");
+      const headline = document.querySelector("h1");
+      const headerBottom = header?.getBoundingClientRect().bottom ?? 64;
+      const headlineBottom = headline?.getBoundingClientRect().bottom ?? headerBottom;
+      const safeTop = Math.ceil(Math.max(headerBottom, headlineBottom) + 12);
+      document.documentElement.style.setProperty(
+        "--assistant-safe-top",
+        `${safeTop}px`,
+      );
+    }
+
+    placeBelowHeadline();
+    window.addEventListener("resize", placeBelowHeadline);
+    window.addEventListener("scroll", placeBelowHeadline, { passive: true });
+
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") setOpen(false);
     }
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("resize", placeBelowHeadline);
+      window.removeEventListener("scroll", placeBelowHeadline);
+      document.removeEventListener("keydown", onKey);
+      delete document.body.dataset.assistantOpen;
+      document.documentElement.style.removeProperty("--assistant-safe-top");
+    };
   }, [open]);
 
   if (hideOnPath(pathname)) return null;
 
   return (
-    <div className="studio-assistant">
+    <div className="studio-assistant" data-open={open ? "true" : "false"}>
       {open ? (
         <div
           className="studio-assistant-panel panel-lume"
@@ -59,14 +88,16 @@ export function StudioAssistant() {
           </div>
         </div>
       ) : null}
-      <button
-        type="button"
-        className="studio-assistant-launcher btn-primary"
-        aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
-      >
-        {open ? "Hide assistant" : "Ask the studio"}
-      </button>
+      {open ? null : (
+        <button
+          type="button"
+          className="studio-assistant-launcher btn-primary"
+          aria-expanded={false}
+          onClick={() => setOpen(true)}
+        >
+          Ask the studio
+        </button>
+      )}
     </div>
   );
 }

@@ -150,7 +150,7 @@ See [`.env.example`](./.env.example). Never commit `.env`.
 | `CHAT_ENCRYPTION_SECRET` | AES-256-GCM key material for message bodies at rest (`openssl rand -base64 32`) |
 | `NEXT_PUBLIC_SITE_URL` | Public URL for links in emails |
 | `GROQ_API_KEY` | Server-side Groq key for the visitor assistant (never expose to the browser) |
-| `GROQ_MODEL` | Optional Groq model id (default `llama-3.3-70b-versatile`) |
+| `GROQ_MODEL` | Optional Groq model id (default `openai/gpt-oss-120b`) |
 | `GOOGLE_CALENDAR_CLIENT_ID` / `GOOGLE_CALENDAR_CLIENT_SECRET` | OAuth client for Calendar (falls back to `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET`) |
 | `GOOGLE_CALENDAR_REFRESH_TOKEN` | Offline refresh token for Arsalan’s Google Calendar |
 | `GOOGLE_CALENDAR_ID` | Calendar that receives bookings (default `primary`) |
@@ -162,8 +162,20 @@ See [`.env.example`](./.env.example). Never commit `.env`.
 The public site includes a floating **Ask the studio** widget and `/ask`. Answers are grounded in published offers, case studies, FAQs, process, and experience. The model is instructed not to invent prices or metrics. Chat is rate-limited and length/turn capped on the server.
 
 1. Create an API key at [Groq Console](https://console.groq.com/keys).
-2. Set Railway / `.env.local`: `GROQ_API_KEY`. Optionally set `GROQ_MODEL` to another Groq model that supports tool calling.
+2. Set Railway / `.env.local`: `GROQ_API_KEY`. Optionally set `GROQ_MODEL` to another Groq model that supports tool calling. Groq shut down `llama-3.3-70b-versatile` for free and developer accounts on 2026-08-16, so do not set that unless the account has an enterprise contract.
 3. Without `GROQ_API_KEY`, `/api/agent/chat` returns 503 and the widget points visitors to `/contact`. Booking can still work if Calendar is configured.
+
+**When replies fail.** Search the Railway logs for `[agent/chat] groq`. Each call logs one JSON line with the model, tokens and Groq's rate-limit headers; a failure adds Groq's status, code and message. The API key and visitor text are never logged.
+
+| `kind` | Meaning | What to do |
+| --- | --- | --- |
+| `rate_limited` | 429. Compare `x-ratelimit-limit-tokens` (per minute) and `x-ratelimit-limit-requests` (per day) | Raise the [Groq limits](https://console.groq.com/settings/limits) |
+| `too_large` | 413. One request exceeds the per-minute token limit | Shorten the prompt or raise the limit |
+| `config` | 401, 403, 404 or a retired model | Fix `GROQ_API_KEY` or `GROQ_MODEL` |
+| `tool_call` | The model produced an invalid tool call | Retried automatically; try another model if frequent |
+| `upstream`, `network`, `timeout`, `empty` | Groq was down, slow or sent no text | Retried automatically |
+
+Short failures are retried up to twice, within 20 seconds in total. If that fails, the API answers 503 with JSON, because Cloudflare replaces the body of a 502.
 
 ### Google Calendar + Meet booking
 

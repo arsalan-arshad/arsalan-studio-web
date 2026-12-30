@@ -1,9 +1,14 @@
 "use client";
 
+import { AssistantReply } from "@/components/AssistantReply";
+import {
+  CHAT_UNREACHABLE,
+  chatHistory,
+  readChatResponse,
+  type ChatTurn,
+} from "@/lib/assistant-chat";
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-
-type ChatTurn = { role: "user" | "assistant"; content: string };
 
 type Slot = {
   start: string;
@@ -105,7 +110,6 @@ export function StudioAssistantPanel({
     setSending(true);
     setError("");
     setInput("");
-    const history = turns.filter((turn) => turn.role === "user" || turn.role === "assistant");
     setTurns((prev) => [...prev, { role: "user", content: message }]);
     try {
       const res = await fetch("/api/agent/chat", {
@@ -113,35 +117,25 @@ export function StudioAssistantPanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message,
-          history: history.slice(-16),
+          history: chatHistory(turns),
           timezone,
         }),
       });
-      const data = (await res.json().catch(() => null)) as
-        | {
-            ok?: boolean;
-            reply?: string;
-            error?: string;
-            slots?: Slot[];
-          }
-        | null;
-      const reply =
-        data?.reply ||
-        data?.error ||
-        "The assistant could not reply. Please use the contact form.";
-      setTurns((prev) => [...prev, { role: "assistant", content: reply }]);
-      if (data?.slots?.length) {
-        setSlots(data.slots);
+      const result = readChatResponse<Slot>(res.status, await res.text());
+      setTurns((prev) => [
+        ...prev,
+        result.ok
+          ? { role: "assistant", content: result.reply }
+          : { role: "assistant", content: result.message, failed: true },
+      ]);
+      if (result.ok && result.slots.length) {
+        setSlots(result.slots);
         setBookingOpen(true);
       }
     } catch {
       setTurns((prev) => [
         ...prev,
-        {
-          role: "assistant",
-          content:
-            "The assistant could not reply. Please use the contact form.",
-        },
+        { role: "assistant", content: CHAT_UNREACHABLE, failed: true },
       ]);
     } finally {
       setSending(false);
@@ -215,7 +209,21 @@ export function StudioAssistantPanel({
                 : "bg-bg-elevated text-ink"
             }`}
           >
-            {turn.content}
+            {turn.role === "user" ? (
+              turn.content
+            ) : (
+              <AssistantReply text={turn.content} />
+            )}
+            {turn.failed ? (
+              <p className="mt-2">
+                <Link
+                  href="/contact"
+                  className="!text-accent !underline underline-offset-4"
+                >
+                  Use the contact form instead
+                </Link>
+              </p>
+            ) : null}
           </div>
         ))}
         {bookingNote ? (

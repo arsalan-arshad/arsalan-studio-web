@@ -3,6 +3,19 @@
 export const AGENT_LIMITS = {
   maxMessageChars: 2000,
   maxHistoryMessages: 16,
+  /** What the model sees of the history, which is less than the API accepts. */
+  promptHistoryMessages: 8,
+  promptHistoryChars: 4000,
+  promptHistoryMessageChars: 1200,
+  /** Groq reserves this many tokens per call against the per-minute limit. */
+  maxReplyTokens: 800,
+  groqMaxAttempts: 3,
+  /** Longest single wait before a retry; a longer retry-after fails instead. */
+  groqMaxWaitMs: 8_000,
+  groqAttemptMs: 12_000,
+  groqMinAttemptMs: 2_000,
+  /** Ceiling for one visitor message, across every call and retry. */
+  groqTotalMs: 20_000,
   maxNameChars: 120,
   maxEmailChars: 200,
   maxTopicChars: 800,
@@ -55,8 +68,12 @@ export function groqApiKey(): string {
   return process.env.GROQ_API_KEY?.trim() || "";
 }
 
+/**
+ * Groq shut down llama-3.3-70b-versatile for free and developer accounts on
+ * 2026-08-16 and names this model as its replacement.
+ */
 export function groqModel(): string {
-  return process.env.GROQ_MODEL?.trim() || "llama-3.3-70b-versatile";
+  return process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-120b";
 }
 
 export function isGroqConfigured(): boolean {

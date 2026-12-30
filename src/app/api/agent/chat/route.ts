@@ -8,6 +8,33 @@ import { clientIpFromRequest, takeRateLimit } from "@/lib/rate-limit";
 import { runStudioAgent } from "@/lib/studio-agent";
 import { NextResponse } from "next/server";
 
+function chatFailure(err: GroqApiError): {
+  error: string;
+  retryAfterSec?: number;
+} {
+  if (err.kind === "rate_limited") {
+    const retryAfterSec = Math.max(1, Math.ceil((err.retryAfterMs ?? 0) / 1000));
+    if (err.retryAfterMs === null) {
+      return { error: "The assistant is busy right now. Please try again in a minute." };
+    }
+    return {
+      error:
+        retryAfterSec <= 90
+          ? `The assistant is busy right now. Please try again in about ${retryAfterSec} second${retryAfterSec === 1 ? "" : "s"}.`
+          : "The assistant has reached its limit for now. Please try again later.",
+      retryAfterSec,
+    };
+  }
+  if (err.kind === "too_large") {
+    return {
+      error: "That was too long for the assistant. Please try a shorter question.",
+    };
+  }
+  return {
+    error: "The assistant is having trouble right now. Please try again in a moment.",
+  };
+}
+
 export async function POST(request: Request) {
   const ip = clientIpFromRequest(request);
   const limited = takeRateLimit(
@@ -71,13 +98,16 @@ export async function POST(request: Request) {
       );
     }
     if (err instanceof GroqApiError) {
-      console.error("[agent/chat] groq", err);
+      const failure = chatFailure(err);
       return NextResponse.json(
+        { ok: false, ...failure },
         {
-          ok: false,
-          error: "The assistant is temporarily unavailable. Please try again or use the contact form.",
+          // Cloudflare replaces the body of a 502 or 504, but not of a 503.
+          status: 503,
+          headers: failure.retryAfterSec
+            ? { "Retry-After": String(failure.retryAfterSec) }
+            : undefined,
         },
-        { status: 502 },
       );
     }
     console.error("[agent/chat]", err);

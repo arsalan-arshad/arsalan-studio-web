@@ -48,7 +48,7 @@ export async function GET(request: Request) {
           ok: false,
           error: "Could not load calendar availability. Please try again later.",
         },
-        { status: 502 },
+        { status: 503 },
       );
     }
     console.error("[agent/availability]", err);

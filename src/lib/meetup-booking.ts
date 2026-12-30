@@ -151,7 +151,7 @@ export async function bookMeetup(
       console.error("[meetup] calendar insert failed", err);
       return {
         ok: false,
-        status: 502,
+        status: 503,
         error: "Could not create the calendar invite. Please try another slot or use the contact form.",
       };
     }
